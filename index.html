@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulado Psicopedagogo - Blumenau</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 30px;
+      background-color: #f0f4f8;
+      color: #333;
+    }
+    h1 {
+      text-align: center;
+      color: #004080;
+    }
+    .pergunta {
+      margin-bottom: 20px;
+      padding: 15px;
+      background-color: #fff;
+      border-left: 5px solid #004080;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .opcao {
+      display: block;
+      margin: 5px 0;
+    }
+    button {
+      display: block;
+      margin: 30px auto;
+      padding: 15px 30px;
+      background-color: #004080;
+      color: white;
+      font-size: 18px;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    .resultado {
+      padding: 20px;
+      background-color: #dff0d8;
+      border-left: 5px solid #3c763d;
+      margin-top: 30px;
+    }
+    .correta {
+      color: green;
+      font-weight: bold;
+    }
+    .errada {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <h1>Simulado Psicopedagogo - Blumenau</h1>
+  <form id="simulado"></form>
+  <button onclick="verNota()">Ver sua nota</button>
+  <div id="resultado" class="resultado" style="display:none"></div>
+
+  <script>
+    const questoes = [
+      // 10 questões de Português
+      { enunciado: "1. Assinale a alternativa em que todas as palavras estão corretamente acentuadas:", opcoes: ["Pôde, lápis, hífen", "Pode, lapis, hifen", "Pôde, lapís, hifen", "Pode, lápis, hífem"], correta: 0 },
+      { enunciado: "2. Em relação ao uso da vírgula, assinale a alternativa correta:", opcoes: ["Chegamos ontem, à noite", "Chegamos, ontem à noite", "Chegamos ontem à noite.", "Chegamos ontem à, noite"], correta: 2 },
+      { enunciado: "3. Qual a forma correta da conjugação verbal?", opcoes: ["Se eu ver", "Se eu vir", "Se eu veria", "Se eu verei"], correta: 1 },
+      { enunciado: "4. Em qual das alternativas há erro de concordância?", opcoes: ["Houve problemas na execução.", "Faltaram argumentos.", "Fazem dois meses que viajei.", "Existem dificuldades."], correta: 2 },
+      { enunciado: "5. A palavra \"eminente\" significa:", opcoes: ["Que está prestes a acontecer", "Altamente respeitado", "Sem importância", "Muito distante"], correta: 1 },
+      { enunciado: "6. Em \"Ele mesmo preparou o material\", \"mesmo\" é:", opcoes: ["Pronome reflexivo", "Pronome demonstrativo", "Pronome indefinido", "Advérbio"], correta: 0 },
+      { enunciado: "7. Qual frase está correta quanto ao uso do porquê?", opcoes: ["Não sei por que ela saiu.", "Por quê você chorou?", "O motivo porque ele faltou.", "Explique o por quê da briga."], correta: 0 },
+      { enunciado: "8. Assinale a alternativa com erro de crase:", opcoes: ["Vou à feira", "Assisti à peça", "Cheguei à tempo", "Referi-me à aluna"], correta: 2 },
+      { enunciado: "9. Em \"Ela tinha mais de vinte anos\", a expressão \"mais de\" indica:", opcoes: ["Quantidade aproximada", "Comparação", "Intensidade", "Aumentativo"], correta: 0 },
+      { enunciado: "10. Qual alternativa apresenta erro de regência?", opcoes: ["Cheguei ao local", "Assisti o filme", "Obedeci ao regulamento", "Informei ao diretor"], correta: 1 },
+
+      // 10 questões de Legislação de Blumenau (exemplos genéricos)
+      { enunciado: "11. Qual a principal lei que rege a estrutura administrativa do município de Blumenau?", opcoes: ["Lei Orgânica Municipal", "Constituição Estadual", "Código Civil", "Estatuto do Servidor"], correta: 0 },
+      { enunciado: "12. O servidor público municipal deve agir conforme os princípios da:", opcoes: ["Moralidade, Legalidade, Publicidade", "Moral, Ética e Ordem", "Justiça, Verdade e Fé", "Hierarquia, Ética e Honra"], correta: 0 },
+      { enunciado: "13. De acordo com a Lei Orgânica, a educação em Blumenau é de competência:", opcoes: ["Privada", "Federal", "Municipal", "Estadual"], correta: 2 },
+      { enunciado: "14. Qual órgão fiscaliza os atos do poder executivo municipal?", opcoes: ["Conselho Tutelar", "Ministério Público", "Câmara de Vereadores", "Prefeitura"], correta: 2 },
+      { enunciado: "15. É vedado ao servidor público municipal:", opcoes: ["Acumular cargos compatíveis", "Faltar com assiduidade", "Exercer função gratificada", "Pedir licença"], correta: 1 },
+      { enunciado: "16. Qual é o prazo legal para posse após nomeação em concurso em Blumenau?", opcoes: ["15 dias", "30 dias", "60 dias", "90 dias"], correta: 1 },
+      { enunciado: "17. A Lei de Diretrizes Orçamentárias (LDO) deve ser enviada à Câmara até:", opcoes: ["30 de abril", "30 de maio", "15 de junho", "30 de junho"], correta: 2 },
+      { enunciado: "18. O Plano Plurianual (PPA) tem validade de:", opcoes: ["1 ano", "2 anos", "3 anos", "4 anos"], correta: 3 },
+      { enunciado: "19. O Regime Jurídico dos Servidores Municipais de Blumenau é estabelecido por:", opcoes: ["Decreto Municipal", "Lei Complementar", "Instrução Normativa", "Portaria"], correta: 1 },
+      { enunciado: "20. A Câmara Municipal de Blumenau é composta por quantos vereadores?", opcoes: ["11", "13", "15", "17"], correta: 2 },
+
+      // 20 questões específicas de psicopedagogia (fundamental 1 e 2)
+      { enunciado: "21. A psicopedagogia atua principalmente na:", opcoes: ["Administração escolar", "Formação de professores", "Prevenção e correção de dificuldades de aprendizagem", "Psicanálise infantil"], correta: 2 },
+      { enunciado: "22. A aprendizagem significativa, segundo Ausubel, ocorre quando:", opcoes: ["Há repetição mecânica", "Há ligação com conhecimentos prévios", "É ensinada com reforço", "É aplicada com castigo"], correta: 1 },
+      { enunciado: "23. A dislexia é um transtorno relacionado à:", opcoes: ["Motricidade fina", "Matemática", "Leitura e escrita", "Atenção"], correta: 2 },
+      { enunciado: "24. Segundo Piaget, o estágio operatório concreto ocorre entre:", opcoes: ["0-2 anos", "2-7 anos", "7-11 anos", "11-15 anos"], correta: 2 },
+      { enunciado: "25. A mediação, segundo Vygotsky, é importante porque:", opcoes: ["Evita conflitos em sala", "Ajuda na alfabetização mecânica", "Desenvolve a zona de desenvolvimento proximal", "Substitui o papel do professor"], correta: 2 },
+      { enunciado: "26. O psicopedagogo pode atuar em escolas como:", opcoes: ["Orientador disciplinar", "Coordenador geral", "Avaliador de desempenho docente", "Apoiador de processos de aprendizagem"], correta: 3 },
+      { enunciado: "27. As dificuldades de aprendizagem podem estar ligadas a:", opcoes: ["Problemas emocionais, neurológicos e sociais", "Apenas desinteresse", "Falta de comida", "Medo do professor"], correta: 0 },
+      { enunciado: "28. A avaliação psicopedagógica é:", opcoes: ["Unicamente baseada em provas", "Um processo contínuo e contextualizado", "Apenas para alunos com laudo médico", "Padronizada e única"], correta: 1 },
+      { enunciado: "29. O TDAH afeta principalmente:", opcoes: ["Visão", "Atenção e impulsividade", "Leitura", "Memória emocional"], correta: 1 },
+      { enunciado: "30. O lúdico no processo de ensino-aprendizagem é:", opcoes: ["Dispensável", "Para crianças pequenas", "Ferramenta importante de motivação e desenvolvimento", "Apenas para recreação"], correta: 2 },
+      { enunciado: "31. A função do psicopedagogo é trabalhar com foco em:", opcoes: ["Notas escolares", "Diagnóstico clínico", "Aprendizagem e suas dificuldades", "Psicologia infantil"], correta: 2 },
+      { enunciado: "32. A zona de desenvolvimento proximal é um conceito de:", opcoes: ["Freud", "Piaget", "Vygotsky", "Skinner"], correta: 2 },
+      { enunciado: "33. A interdisciplinaridade na escola visa:", opcoes: ["Separar conteúdos", "Promover conexão entre saberes", "Substituir matérias", "Diminuir carga horária"], correta: 1 },
+      { enunciado: "34. O principal objetivo da intervenção psicopedagógica é:", opcoes: ["Reprovar alunos", "Identificar déficit de atenção", "Apoiar o desenvolvimento da aprendizagem", "Aplicar testes psicológicos"], correta: 2 },
+      { enunciado: "35. Em caso de suspeita de dificuldade de aprendizagem, o psicopedagogo deve:", opcoes: ["Encaminhar para reprovação", "Aplicar castigos", "Investigar o contexto", "Sugerir mudança de escola"], correta: 2 },
+      { enunciado: "36. O jogo como instrumento psicopedagógico ajuda a:", opcoes: ["Avaliar sem pressão e estimular o raciocínio", "Punir maus comportamentos", "Eliminar distúrbios mentais", "Disciplinar crianças"], correta: 0 },
+      { enunciado: "37. As dificuldades de aprendizagem são:", opcoes: ["Preguiça escolar", "Resultado de baixa inteligência", "Multifatoriais", "Iguais para todos"], correta: 2 },
+      { enunciado: "38. As funções executivas do cérebro envolvem:", opcoes: ["Crescimento físico", "Controle motor e digestão", "Planejamento, memória de trabalho, autocontrole", "Sistema linfático"], correta: 2 },
+      { enunciado: "39. O psicopedagogo deve trabalhar com a família para:", opcoes: ["Aplicar punições", "Envolver no processo de aprendizagem", "Controlar comportamentos", "Cuidar da saúde física"], correta: 1 },
+      { enunciado: "40. O currículo escolar deve ser:", opcoes: ["Rígido e imutável", "Baseado apenas em livros didáticos", "Flexível, contextualizado e significativo", "Igual em todas as escolas do país"], correta: 2 },
+    ];
+
+    const simulado = document.getElementById("simulado");
+    questoes.forEach((questao, i) => {
+      const div = document.createElement("div");
+      div.className = "pergunta";
+      const html = `<p><strong>${questao.enunciado}</strong></p>` +
+        questao.opcoes.map((opcao, j) =>
+          `<label class="opcao"><input type="radio" name="q${i}" value="${j}"> ${opcao}</label>`
+        ).join("");
+      div.innerHTML = html;
+      simulado.appendChild(div);
+    });
+
+    function verNota() {
+      const form = document.forms[0];
+      let acertos = 0;
+      let resultadoHTML = "";
+
+      questoes.forEach((questao, i) => {
+        const resposta = form[`q${i}`]?.value;
+        const correta = questao.correta;
+        if (resposta == correta) {
+          acertos++;
+          resultadoHTML += `<p><strong>${questao.enunciado}</strong><br><span class="correta">✔ Você acertou! (${questao.opcoes[correta]})</span></p>`;
+        } else {
+          resultadoHTML += `<p><strong>${questao.enunciado}</strong><br><span class="errada">✘ Você errou.</span> Resposta correta: <span class="correta">${questao.opcoes[correta]}</span></p>`;
+        }
+      });
+
+      document.getElementById("resultado").style.display = "block";
+      document.getElementById("resultado").innerHTML = `<h2>Você acertou ${acertos} de ${questoes.length} questões.</h2>` + resultadoHTML;
+    }
+  </script>
+</body>
+</html>
